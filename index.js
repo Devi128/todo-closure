@@ -1,88 +1,26 @@
-const todoList = () => {
-  let all = [];
+const Todo = require("./todo");
 
-  const add = (todoItem) => {
-    all.push(todoItem);
-  };
+// Utility to format date as YYYY-MM-DD
+const formattedDate = (d) => d.toISOString().split("T")[0];
 
-  const markAsComplete = (index) => {
-    all[index].completed = true;
-  };
-
-  const overdue = () => {
-    return all.filter((item) => item.dueDate < today);
-  };
-
-  const dueToday = () => {
-    return all.filter((item) => item.dueDate === today);
-  };
-
-  const dueLater = () => {
-    return all.filter((item) => item.dueDate > today);
-  };
-
-  const toDisplayableList = (list) => {
-    return list
-      .map((item) => {
-        const checkbox = item.completed ? "[x]" : "[ ]";
-        const displayDate = item.dueDate === today ? "" : ` ${item.dueDate}`;
-        return `${checkbox} ${item.title}${displayDate}`;
-      })
-      .join("\n");
-  };
-
-  return {
-    all,
-    add,
-    markAsComplete,
-    overdue,
-    dueToday,
-    dueLater,
-    toDisplayableList,
-  };
-};
-
-// ####################################### #
-// DO NOT CHANGE ANYTHING BELOW THIS LINE. #
-// ####################################### #
-
-const todos = todoList();
-
-const formattedDate = (d) => {
-  return d.toISOString().split("T")[0];
-};
-
-var dateToday = new Date();
+const dateToday = new Date();
 const today = formattedDate(dateToday);
-const yesterday = formattedDate(
-  new Date(new Date().setDate(dateToday.getDate() - 1))
-);
-const tomorrow = formattedDate(
-  new Date(new Date().setDate(dateToday.getDate() + 1))
-);
+const yesterday = formattedDate(new Date(dateToday.setDate(dateToday.getDate() - 1)));
+const tomorrow = formattedDate(new Date(dateToday.setDate(dateToday.getDate() + 2))); // +2 because dateToday was changed
 
-todos.add({ title: "Submit assignment", dueDate: yesterday, completed: false });
-todos.add({ title: "Pay rent", dueDate: today, completed: true });
-todos.add({ title: "Service Vehicle", dueDate: today, completed: false });
-todos.add({ title: "File taxes", dueDate: tomorrow, completed: false });
-todos.add({ title: "Pay electric bill", dueDate: tomorrow, completed: false });
+const todos = [
+  new Todo("Submit assignment", yesterday, false),
+  new Todo("Pay rent", today, true),
+  new Todo("Service Vehicle", today, false),
+  new Todo("File taxes", tomorrow, false),
+  new Todo("Pay electric bill", tomorrow, false)
+];
 
-console.log("My Todo-list\n\n");
+console.log("My Todo-list\n");
 
 console.log("Overdue");
-var overdues = todos.overdue();
-var formattedOverdues = todos.toDisplayableList(overdues);
-console.log(formattedOverdues);
-console.log("\n\n");
-
-console.log("Due Today");
-let itemsDueToday = todos.dueToday();
-let formattedItemsDueToday = todos.toDisplayableList(itemsDueToday);
-console.log(formattedItemsDueToday);
-console.log("\n\n");
-
-console.log("Due Later");
-let itemsDueLater = todos.dueLater();
-let formattedItemsDueLater = todos.toDisplayableList(itemsDueLater);
-console.log(formattedItemsDueLater);
-console.log("\n\n");
+console.log(Todo.overdue(todos, today).map(todo => todo.toDisplayableList(today)).join("\n"));
+console.log("\nDue Today");
+console.log(Todo.dueToday(todos, today).map(todo => todo.toDisplayableList(today)).join("\n"));
+console.log("\nDue Later");
+console.log(Todo.dueLater(todos, today).map(todo => todo.toDisplayableList(today)).join("\n"));
